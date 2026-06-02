@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiArrowLeft, FiSearch, FiChevronRight } from "react-icons/fi";
+import { useRecentlyViewed } from "@/app/hooks/useRecentlyViewed";
 
 /* ─── colour + icon theme per DS ─── */
 const DS_THEME = {
@@ -489,7 +490,7 @@ function ModuleView({ section, theme, onBack }) {
 export default function VisualizerClient({ initialSections }) {
   const [activeSection, setActiveSection] = useState(null);
   const [search, setSearch] = useState("");
-
+  const { recentlyViewed } = useRecentlyViewed();
   // Sync state with URL search parameters (category) and restore scroll coordinates
   useEffect(() => {
     const handleUrlState = () => {
@@ -780,6 +781,31 @@ export default function VisualizerClient({ initialSections }) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
+                {recentlyViewed.length > 0 && (
+  <div className="mb-10">
+    <h2 className="text-[13px] font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider mb-4">
+      Continue where you left off
+    </h2>
+    <div className="flex flex-wrap gap-3">
+      {recentlyViewed.map((item, i) => {
+        const t = getTheme(item.category);
+        return (
+          <Link
+            key={i}
+            href={item.path}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border bg-white dark:bg-[#2d2f31] hover:shadow-md transition-all duration-200 text-[13px] font-semibold"
+            style={{ borderColor: t.border, color: t.color }}
+          >
+            <span className="w-4 h-4 flex-shrink-0">{t.icon(t.color)}</span>
+            {item.name}
+          </Link>
+        );
+      })}
+    </div>
+  </div>
+)}
+// then line 491 continues as before:
+<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {filtered.map((section, i) => (
                     <DSCard
